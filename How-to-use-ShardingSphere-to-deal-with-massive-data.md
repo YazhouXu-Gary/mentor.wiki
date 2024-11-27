@@ -6,8 +6,12 @@ High-throughput Internet application, such as Amazon, generates massive amounts 
 Generally speaking, if your system does not need to process such a large amount of data, a single centralized database solution can perfectly meet the requirements without introducing unnecessary complexity. Of course, you can also directly use some distributed databases such as CockroachDB,TiDB or OceanBase etc. Here we only discuss the use of data sharding solution.
 
 **Pros**
-
+* Increase the scalability of data storage
+* Increased data throughput and performance
+* Relatively friendly to developers, no need to worry about the details of data sharding processing
 **Cons**
+* Database decentralization adds complexities such as distributed transactions
+* Some complex queries require special optimization, otherwise performance may be seriously affected
 
 
 
