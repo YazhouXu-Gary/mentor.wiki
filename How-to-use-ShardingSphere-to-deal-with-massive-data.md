@@ -21,9 +21,11 @@ As shown above, the input of the middleware is the SQL statement from the persis
 **Dependencies**
 
 If you are using Maven, simply add the following ShardingSphere package. ShardingSphere also provides a SpringBoot starter, here we directly use shardingsphere-jdbc-core artifact directly to keep it clean. Note: snakeyaml of version 1.33 is used here to avoid transitive compatibility issue. 
+
 ![Screenshot 2024-11-27 115736](https://github.com/user-attachments/assets/4d135642-65db-48be-b42f-640a7a4982f3)
 
 Besides, you also need to add database connector dependency. For MySQL, add mysql-connector-j in your pom file.
+
 ![Screenshot 2024-11-27 121507](https://github.com/user-attachments/assets/dbe5277f-de42-4bda-bb2e-0ced500c2176)
 
 **InnoDB Cluster**
