@@ -15,4 +15,5 @@ Generally speaking, if your system does not need to process such a large amount 
 * Some complex queries require special optimization, otherwise performance may be seriously affected
 ### Using ShardingSphere as middleware
 In this case, we use the Apache ShardingSphere as the middle layer to hide the details of data sharding. For Java programmers, you can continue to use your familiar persistence frameworks transparently, such as JPA/Hibernate, MyBatis, JDBCTemplate etc. Data requests will be automatically distributed to different data shards according to the configured routing algorithm, and the data results will automatically undergo necessary merge processing, as shown in the figure below.
+
 ![shardingPic01](https://github.com/YazhouXu-Gary/mentor/tree/main/blob/img/diagram_00.jpg)
