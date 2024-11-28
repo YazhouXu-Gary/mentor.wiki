@@ -46,7 +46,50 @@ The sharding-dev.yaml file in Data Source URL configuration contains all the con
 Then config connection parameters for all your data nodes, the following is an example:
 ![Screenshot 2024-11-27 134214](https://github.com/user-attachments/assets/ca77054e-3448-4099-a7b8-1a3818457f10)
 
-Now we need to set up the routing algorithm at both database and table level. First, config at database level as following. It simply specifies the routing algorithm for data shards. The name of the data shard has a fixed prefix plus the modulo value of the user_id hash value.
+**Configure Routing Algorithm**
+
+Now we need to set up the routing algorithm at both database and table level. First, config at database level as following. It simply specifies the routing algorithm for data shards. The name of the data shard is dynamically matched by a fixed prefix plus the modulo value of the user_id hash value.
 
 ![Screenshot 2024-11-27 134744](https://github.com/user-attachments/assets/5216bbd5-0fe5-49c0-8cf4-25a50b208335)
 ![Screenshot 2024-11-27 135021](https://github.com/user-attachments/assets/39f2d2f7-1756-46b8-b3f4-aaf52212e66f)
+
+The data table routing is also configurable based on the algorithm specified. ShardingSphere supports several build-in algorithms, however you're free to define your own one to perfectly match your needs. Here we simply reuse the user_id column value for calculation as the following.
+
+![Screenshot 2024-11-27 162425](https://github.com/user-attachments/assets/838b6c22-c6ee-49b0-b442-787ce77b95be)
+![Screenshot 2024-11-27 162512](https://github.com/user-attachments/assets/60356f4b-3609-4336-8bbd-06fab414c75c)
+
+With the configuration above, we basically tell ShardingSphere to route SQL request to four DB tables in two different data nodes as necessary, which are ds_0.user_request_0,ds_0.user_request_1,ds_1.user_request_0 and ds_1.user_request_1.
+
+**Specify Distributed ID Algorithm**
+
+Like many distributed systems, incremental database IDs can no longer guarantee global uniqueness. ShardingSphere has two built-in ID generation algorithms, UUID and Snowflake. UUID is unordered and cannot guarantee an increasing trend, so it is not suitable as an index for InnoDB, so we use Snowflake here. Of course, you can also use a custom ID generation scheme by implementing the SPI interface. 
+
+![Screenshot 2024-11-27 164609](https://github.com/user-attachments/assets/314b457a-9043-46e6-86b8-f3f00d911a50)
+
+### Running and Verifying
+
+To start using it, simply inject the data source as following. In order to keep it simple, we directly use JDBC for data operations here. In real products, you may choose other frameworks to improve development efficiency.
+
+`	@Autowired
+DataSource dataSource;`
+
+**Query with Sharding key**
+
+Let’s first look at the simple query situation when ShardingKey appears
+
+![Screenshot 2024-11-27 171427](https://github.com/user-attachments/assets/8e6cee49-64d6-41f2-bbe3-6ff7956480c2)
+![Screenshot 2024-11-27 172108](https://github.com/user-attachments/assets/697e4e1a-ffcb-4a06-9f25-0b0c08f8337e)
+
+As can be seen from the above figure, according to the algorithm we configured, Logical SQL is successfully converted into Actual SQL and routed to the right data node, and target DB table name is also converted.
+
+**Query without Sharding key**
+
+This time we execute a more complex sql statement that does not contain the sharding key. Let’s see how it is processed.
+
+![Screenshot 2024-11-27 173547](https://github.com/user-attachments/assets/1038f371-b835-4aeb-881d-72e6eca86a08)
+![Screenshot 2024-11-27 173908](https://github.com/user-attachments/assets/8e22cd20-0c2c-47b8-9d08-55130d223ae9)
+
+When the Sharding Key does not appear in the SQL, ShardingSphere does not know how to route, so it can only dispatch the same statement to all potential data shards, and finally merge the query results.Everyone will naturally think of performance and resource usage. Indeed, this is why the selection of sharding algorithms and sharding keys is important. That is to say, business needs must be taken into consideration, as well as the characteristics of data usage.
+
+### Summary
+We have introduced the basic concepts and usage of ShardingSphere through examples, hoping that it can serve as a starting point. It can not only solve the problem of massive data storage and query, but also distribute the write pressure to different data nodes, thus improving the overall throughput of data access. Due to limited space, we can only introduce a small part of its features. Please refer to the official documentation for more information.
